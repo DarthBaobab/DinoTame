@@ -1,2 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="../Chat/Bossranking.csv" LogicalName="Bossranking.csv" />
+    <EmbeddedResource Include="../../Maps/Dino2025-12-02.json" LogicalName="WildDinos.json"/>
+  </ItemGroup>
 </Project>

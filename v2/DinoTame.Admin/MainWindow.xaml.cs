@@ -1,117 +1,160 @@
+using System.ComponentModel;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Windows;
-using System.Windows.Controls;
 using DinoTame.Core;
 
 namespace DinoTame.Admin;
 
 public partial class MainWindow : Window
 {
-    private readonly HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false })
-    {
-        BaseAddress = new Uri("http://127.0.0.1:5178/"), Timeout = TimeSpan.FromSeconds(5)
-    };
-    private readonly List<TextBox> inputs = new();
+    private readonly HttpClient client = AdminConnection.Create();
+    private readonly RulesEditor editor = new();
+    private readonly CancellationTokenSource lifetime = new();
     private long revision;
+    private bool busy;
+    private bool switching;
+
+    private void ConfigureServer(object sender, RoutedEventArgs e)
+    {
+        if (busy || !ConfirmDiscard()) return;
+        var dialog = new ConnectionWindow { Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        dialog.Preview.Visibility = Visibility.Collapsed;
+        if (dialog.ShowDialog() != true) return;
+        switching = true;
+        ((App)Application.Current).ShowDashboard();
+        Close();
+    }
 
     public MainWindow()
     {
         InitializeComponent();
-        string[] labels = {
-            "Bosskampf · Referenzspieler", "Dinos pro Spieler", "Zusätzliche Boss-HP je Referenzgruppe (%)",
-            "Heilung pro Zuschauerstunde (%)", "Heilung pro Fleisch (%)", "Wiederbelebung nach Zuschauerstunden",
-            "XP für das erste Level", "XP-Anstieg pro Level (%)", "Maximale Erfahrungslevel"
-        };
-        foreach (var label in labels)
-        {
-            int i = inputs.Count;
-            Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var caption = new TextBlock { Text = label };
-            var box = new TextBox { MaxLength = 6 };
-            System.Windows.Automation.AutomationProperties.SetName(box, label);
-            Grid.SetRow(caption, i);
-            Grid.SetRow(box, i);
-            Grid.SetColumn(box, 1);
-            Fields.Children.Add(caption);
-            Fields.Children.Add(box);
-            inputs.Add(box);
-            box.TextChanged += (_, _) => RefreshPreview();
-        }
-        ShowRules(new Rules());
+        if (client.BaseAddress?.Scheme == "https") Title += $" · HTTPS · {client.BaseAddress.Host}";
+        DataContext = editor;
+        editor.PropertyChanged += (_, _) => RefreshSave();
     }
 
-    private void ShowRules(Rules r)
+    private void RefreshSave() => SaveButton.IsEnabled = !busy && revision > 0 && editor.IsValid && editor.HasChanges;
+
+    private void Page(object sender, RoutedEventArgs e)
     {
-        int[] values = { r.ReferencePlayers, r.DinosPerPlayer, r.ExtraHpPercent,
-            r.HourlyHealing, r.MeatHealing, r.ReviveHours, r.FirstLevelXp, r.GrowthPercent, r.LevelLimit };
-        for (int i = 0; i < inputs.Count; i++) inputs[i].Text = values[i].ToString();
+        bool home = ((FrameworkElement)sender).Tag as string == "home";
+        Home.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
+        RulesPage.Visibility = RuleFooter.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
+        PageTitle.Text = home ? "Dashboard" : "Spielregeln";
     }
 
-    private Rules? ReadRules()
-    {
-        int[] v = inputs.Select(b => int.TryParse(b.Text, out int n) ? n : -1).ToArray();
-        var r = new Rules(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
-        try { r.Validate(); return r; }
-        catch (ArgumentOutOfRangeException) { return null; }
-    }
+    private void OpenPlayers(object sender, RoutedEventArgs e) => new PlayersWindow { Owner = this }.ShowDialog();
 
-    private void RefreshPreview()
+    private void OpenOperations(object sender, RoutedEventArgs e) => new OperationsWindow { Owner = this }.ShowDialog();
+
+    private void OpenChat(object sender, RoutedEventArgs e) => new ChatWindow(editor.Current) { Owner = this }.ShowDialog();
+
+    private void OpenProfiles(object sender, RoutedEventArgs e)
     {
-        var r = ReadRules();
-        SaveButton.IsEnabled = r != null && revision > 0;
-        Preview.Text = r == null ? "Bitte die Zahlenwerte prüfen." :
-            $"Bossleben bei 5 Spielern: {r.BossMultiplier(5):P0}   ·   bei 10: {r.BossMultiplier(10):P0}   ·   bei 20: {r.BossMultiplier(20):P0}";
+        var profiles = new ProfilesWindow(editor.HasChanges, editor.Current) { Owner = this };
+        profiles.ShowDialog();
+        if (profiles.Applied is not { } saved) return;
+        revision = saved.Revision;
+        editor.Load(saved.Rules);
+        Connection.Text = $"Verbunden · Revision {revision}";
+        Status.Text = "Profil übernommen.";
+        RefreshSave();
     }
 
     private void Defaults(object sender, RoutedEventArgs e)
     {
-        ShowRules(new Rules());
-        Status.Text = "Standardwerte geladen. Zum Übernehmen speichern.";
+        editor.ResetDefaults();
+        Status.Text = "Standardwerte eingesetzt. Zum Übernehmen speichern.";
     }
 
-    private async void LoadSettings(object sender, RoutedEventArgs e) => await Exchange(null);
+    private bool ConfirmDiscard() => !editor.HasChanges || MessageBox.Show(this,
+        "Ungespeicherte Änderungen verwerfen?", "DinoTame", MessageBoxButton.YesNo,
+        MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+
+    private async void LoadSettings(object sender, RoutedEventArgs e)
+    {
+        if (!busy && ConfirmDiscard()) await Exchange(null);
+    }
 
     private async void Save(object sender, RoutedEventArgs e)
     {
-        if (ReadRules() is Rules r && revision > 0) await Exchange(new SettingsSnapshot(revision, r));
+        if (!busy && editor.HasChanges && editor.Current is Rules rules && revision > 0)
+            await Exchange(new SettingsSnapshot(revision, rules));
     }
 
     private async Task Exchange(SettingsSnapshot? changes)
     {
-        string? key = Environment.GetEnvironmentVariable("DINOTAME_ADMIN_KEY");
-        if (string.IsNullOrWhiteSpace(key) || key.Length < 32)
+        if (client.DefaultRequestHeaders.Authorization == null)
         {
-            Status.Text = "Lokale Vorschau · DINOTAME_ADMIN_KEY fehlt oder ist zu kurz.";
+            revision = 0;
+            Connection.Text = "Lokale Vorschau";
+            Status.Text = "Bitte im Hauptfenster unter „Einstellungen“ die Serververbindung prüfen.";
+            RefreshSave();
             return;
         }
-        Actions.IsEnabled = Fields.IsEnabled = false;
+        busy = true;
+        ServerButton.IsEnabled = ProfileButton.IsEnabled = Actions.IsEnabled = SettingsContent.IsEnabled = false;
+        Status.Text = changes == null ? "Einstellungen werden geladen …" : "Änderungen werden gespeichert …";
+        RefreshSave();
         try
         {
-            client.DefaultRequestHeaders.Authorization = new("Bearer", key);
-            using var response = changes == null ? await client.GetAsync("settings")
-                : await client.PutAsJsonAsync("settings", changes);
+            using var response = changes == null ? await client.GetAsync("settings", lifetime.Token)
+                : await client.PutAsJsonAsync("settings", changes, lifetime.Token);
             if (response.StatusCode == HttpStatusCode.Conflict)
             {
                 revision = 0;
-                Status.Text = "Die Einstellungen wurden bereits geändert. Bitte neu laden.";
+                Connection.Text = "Konflikt · Neuladen erforderlich";
+                Status.Text = "Der Serverstand wurde inzwischen geändert. Deine Eingaben bleiben zur Ansicht erhalten. Bitte neu laden.";
+                return;
+            }
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            {
+                revision = 0;
+                Connection.Text = "Zugriff abgelehnt";
+                Status.Text = "Bitte Serververbindung und Berechtigungen prüfen.";
                 return;
             }
             response.EnsureSuccessStatusCode();
-            var data = await response.Content.ReadFromJsonAsync<SettingsSnapshot>() ?? throw new InvalidOperationException();
+            var data = await response.Content.ReadFromJsonAsync<SettingsSnapshot>(lifetime.Token);
+            if (data is not { Revision: > 0, Rules: not null })
+                throw new InvalidOperationException("Der Server hat keinen gültigen Einstellungsstand geliefert.");
+            data.Rules.Validate();
             revision = data.Revision;
-            ShowRules(data.Rules);
-            Status.Text = $"Serverstand {revision} · " + (changes == null ? "Geladen" : "Gespeichert");
+            editor.Load(data.Rules);
+            Connection.Text = $"Verbunden · Revision {revision}";
+            Status.Text = changes == null ? "Einstellungen vom Server geladen." : "Änderungen gespeichert.";
         }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException
+            or InvalidOperationException or ArgumentOutOfRangeException)
         {
-            Status.Text = "Verbindung prüfen · " + ex.Message;
+            Connection.Text = "Verbindung prüfen";
+            Status.Text = "Deine Eingaben bleiben erhalten. Bitte Server, Verbindung und ggf. Zertifikat prüfen.";
         }
         finally
         {
-            Actions.IsEnabled = Fields.IsEnabled = true;
-            RefreshPreview();
+            busy = false;
+            if (!lifetime.IsCancellationRequested)
+            {
+                ServerButton.IsEnabled = ProfileButton.IsEnabled = Actions.IsEnabled = SettingsContent.IsEnabled = true;
+                RefreshSave();
+            }
         }
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!switching && !ConfirmDiscard()) e.Cancel = true;
+        base.OnClosing(e);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        lifetime.Cancel();
+        Home.Dispose();
+        client.Dispose();
+        base.OnClosed(e);
     }
 }

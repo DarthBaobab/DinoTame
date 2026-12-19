@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+.vs/
+v2/data/
+**/twitch.protected*
+v2/publish/
+**/__pycache__/

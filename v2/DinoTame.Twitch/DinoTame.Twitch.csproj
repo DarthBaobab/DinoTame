@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../DinoTame.Storage/DinoTame.Storage.csproj" />
+  </ItemGroup>
+</Project>

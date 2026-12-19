@@ -1,0 +1,228 @@
+DinoTame 2.0 – Projektbeschreibung und Funktionsumfang
+Repository: DarthBaobab/DinoTame
+Branch: v2
+Solution: v2/DinoTame.slnx
+
+Die bisherige Version im Stammverzeichnis dient als Referenz für bestehende Spiellogik, Dino-Daten und Commands.
+1. Architektur
+- C# / .NET 10
+- Eigenständige Spiellogik als Klassenbibliothek
+- ASP.NET Core Server mit SQLite
+- Dauerbetrieb auf einem Proxmox-LXC unter Linux
+- WPF-Administrationsanwendung im Fluent Design
+- Direkte Twitch-Anbindung über EventSub und Twitch API
+- Unabhängiger Betrieb von Streamer.bot und OBS
+- Optionale Streamer.bot-Integration
+- HTML-/JavaScript-Overlays für OBS
+- Öffentlicher Viewer mit Twitch-Login
+- Perspektivisch eigene Twitch Extension
+- GitHub Actions für automatische Builds und Tests
+2. Administration und Einstellungen
+Orientierung am Aufbau der tawmae Twitch-Subathon-Erweiterung, jedoch als eigenständige Anwendung.
+- Dashboard mit laufenden Events und Statistiken
+- Sämtliche Spielparameter konfigurierbar
+- Spieler-, Dino- und Ressourcenverwaltung
+- Manuelles Starten und Beenden von Events
+- Commands, Aliase, Berechtigungen und Cooldowns
+- Editierbare Chatnachrichten mit Platzhaltern
+- Balancing-Profile
+- Import und Export von Einstellungen
+- Standardwerte wiederherstellen
+- Automatische Backups und Protokollierung
+- Testmodus ohne Auswirkungen auf Spielstände
+- Integrierter Kampfsimulator
+3. Wirtschaftssystem
+Eigenständiges Wirtschaftssystem beibehalten.
+Ressource	Verwendung
+Eierpaste	Kibble, Munition, Arena-Einsätze
+Fleisch	Heilung verletzter Dinos
+Erfahrung	Levelaufstiege
+- Eierpaste durch Zuschauerzeit, First Words und Events.
+- Fleisch durch erfolgreiche Jagd.
+- Ressourcen und Dino-Sammlungen persistent speichern.
+- Keine Übernahme von Eierpaste oder persönlichen Kibble-Einstellungen aus v1.
+- Neue Konten starten einmalig mit 1.000 Eierpaste und der Sorte basic.
+- Je 60 gutgeschriebene Live-Minuten standardmäßig 20 Eierpaste. In der Administration anpassbar.
+- Dino-Sammlungen beginnen bei null.
+4. Zähmung und Jagd
+Bestehende Zähmungslogik als Grundlage verwenden.
+Command	Torpor-Munition	Standardmunition
+!tame	75 %	25 %
+!kill	25 %	75 %
+- Zufällige Waffen und Waffenqualität.
+- Bestehendes Kibble-System beibehalten.
+- Individuelles Standard-Kibble.
+- Pro Begegnung eine Teilnahmeentscheidung je Zuschauer.
+- Tatsächlich verursachten Schaden und Torpor erfassen.
+- Bei Tötung höchsten Schadensverursacher und letzten Treffer anzeigen.
+- Fleisch abhängig von Dino und Schadensanteil verteilen.
+- Mehrere Dinos derselben Spezies zulassen.
+- Individuelle Dino-ID und optional eigener Name.
+5. Gesundheit und Wiederbelebung
+Besiegte Dinos werden nicht mehr gelöscht.
+- Aktuelle und maximale Lebenspunkte persistent speichern.
+- Tote Dinos als tot markieren.
+- Passive Regeneration während der Zuschauerzeit.
+- Wiederbelebung nach festgelegter Zuschauerzeit mit vollem Leben.
+- Aktive Heilung durch Fleisch.
+- Tote Dinos von Kämpfen ausschließen.
+- Verletzte Dinos bei automatischer Auswahl deutlich geringer gewichten.
+- Manuelle Auswahl verletzter Dinos erlauben.
+Konfigurierbare Startwerte
+Einstellung	Wert
+Passive Heilung	5 % pro Zuschauerstunde
+Heilung je Fleisch	5 %
+Wiederbelebung	24 Zuschauerstunden
+6. Erfahrung und Level
+- Ursprüngliches Zähmlevel inklusive Zähmungseffektivität erhalten.
+- Zusätzliche Erfahrungslevel.
+- Automatische Steigerung aller Attribute entsprechend der Spezies.
+- XP-Gewinn bei Siegen.
+- XP-Verlust bei Niederlagen.
+- Bereits erreichte Level bleiben geschützt.
+- Keine zusätzlichen Seltenheitsstufen.
+XP-Kurve als konfigurierbarer Ausgangspunkt:
+
+XP = 100 × 1,04 ^ Erfahrungslevel
+
+Maximal 88 zusätzliche Level.
+Ereignis	XP-Vorschlag
+PvP-Duell gewonnen	50
+PvP-Duell verloren	−15
+Arena gewonnen	50 + 25 je Gegner
+Arena verloren	−20
+Leicht	150
+Normal	300
+Schwer	600
+Extrem	1.200
+Legendär	2.400
+7. Kampfsystem
+- PvP-Duelle 1 gegen 1.
+- PvP-Arena jeder gegen jeden.
+- Kooperative Bosskämpfe.
+- Automatische und manuelle Dino-Auswahl.
+- Favoriten für die automatische Auswahl.
+- Mehrere Dinos pro Spieler bei Bosskämpfen.
+- Geschwindigkeit beeinflusst Ausweichchance.
+- Ausdauer beeinflusst Häufigkeit zusätzlicher Angriffe.
+- Feste, konfigurierbare kritische Trefferchance und Schadensmultiplikatoren.
+- Keine dynamische Anpassung kritischer Treffer an die Gruppenstärke.
+- Keine aktiven Reaktionsbefehle während der Kämpfe.
+8. Bosskämpfe
+Schwierigkeitsstufen:
+- Minibosse ohne Klassifizierung
+- Gamma
+- Beta
+- Alpha
+Vorhandene Bossgruppen aus der Dino-Datenbank übernehmen.
+Skalierung
+Aktuelle Community-Größe:
+- 10–20 Zuschauer
+- Durchschnittlich fünf Bosskampfteilnehmer
+- Mehrere Dinos je Teilnehmer
+Konfigurierbare Ausgangswerte:
+- Fünf Referenzspieler
+- Drei Dinos pro Spieler
+- 60 % zusätzliche Boss-HP pro weiterer vollständiger Referenzgruppe
+- Keine automatische Erhöhung des Bossschadens
+Skalierung anhand unterschiedlicher Spieler. Die Werte müssen für eine wachsende Community anpassbar bleiben.
+Kampfkraft
+Grundlage sind Lebenspunkte und Schaden der Teilnehmer im Verhältnis zum Boss.
+
+Zusätzlich Kampfsimulationen zur realistischeren Einschätzung der Erfolgsaussichten unter Berücksichtigung von Ausweichen, kritischen Treffern, ausscheidenden Dinos und Bossfähigkeiten.
+Individuelle Bossmechaniken
+Boss	Beispielmechanik
+Broodmother	Spinnen beschwören
+Dragon	Feueratem und Brandschaden
+Megapithecus	Betäubung
+Overseer	Schutzschild durch Defense Units
+Attack Drone	Verletzte Ziele bevorzugen
+Hati und Sköll	Verstärkung nach Tod des Partners
+Steinbjörn	Rüstung
+Beyla	Vergiftung
+Forest Titan	Regeneration
+Ice Titan	Einfrieren
+King Titan	Wutphase
+Fähigkeiten, Auslöser, Wahrscheinlichkeiten, Dauer und Schaden konfigurierbar gestalten.
+9. Spielerverwaltung und Commands
+Geplante Commands, ergänzend zu vorhandenen Befehlen:
+Command	Funktion
+!tame	Zähmen
+!kill	Jagen
+!arena	Automatische Teilnahme
+!arena <ID/Name>	Bestimmten Dino auswählen
+!favorite	Favoriten festlegen
+!rename	Dino umbenennen
+!heal	Mit Fleisch heilen
+!release	Einen oder mehrere Dinos freilassen
+!gift dino	Dino verschenken
+!gift paste	Eierpaste verschenken
+!confirm	Aktion bestätigen
+!cancel	Aktion abbrechen
+- Schenken statt Handel.
+- Eigentumsprüfung serverseitig.
+- Bestätigung bei kritischen Aktionen.
+- Ursprünglichen Zähmer speichern.
+- Verschenkte Dinos behalten Level, Gesundheit und Statistik.
+10. Viewer und Sammlung
+- Persönliche Dino-Sammlung
+- Suche, Filter und Sortierung
+- Lebensbalken und Gesundheitszustand
+- Heilungs- und Wiederbelebungszeiten
+- Level, XP, Attribute und Zähmungseffektivität
+- Siege und Niederlagen
+- Favoriten und individuelle Namen
+- Mehrfachauswahl
+- Chatcommands generieren und kopieren
+- Später direkte Aktionen über Twitch-Authentifizierung
+11. Erfolge und Dino-Dossier
+- Dauerhaft freigeschaltete Spezies
+- Sammlungsfortschritt unabhängig vom aktuellen Besitz
+- Map-spezifische Sammlungen
+- Erfolge für Zähmungen, Jagd, Arena, Bosse, Level und Schenkungen
+12. OBS-Overlays
+Design entsprechend dem Projekt Galactic Survival.
+- Dunkles Synthwave-Design
+- Pink #FF1493
+- Cyan #00E5F0
+- Hintergrund #080611
+- Weißer Lesetext #EDF8FF
+- Rubik Distressed für Titel
+- Orbitron für Statusanzeigen
+- Exo 2 für Namen und Werte
+- Vorhandene weiße Dino-Icons und Krallensymbol
+Anzeigen:
+- Zähmung und Jagd mit Countdown
+- Ergebnisanzeige
+- Arena und Bosskampf
+- Schadenszahlen, kritische Treffer und Statuseffekte
+- Bossgegner oben mittig
+- Spieler-Dinos gleichmäßig links und rechts
+- Identische Bossgegner gruppieren, individuelle Lebensbalken erhalten
+- Dynamische Größenanpassung anhand der Teilnehmerzahl
+13. Online- und Offline-Betrieb
+Alle Funktionen für Live- und Offline-Betrieb getrennt konfigurierbar.
+
+Offline sollen insbesondere Sammlungsverwaltung, Schenkungen, Heilung und weitere freigegebene Commands funktionieren.
+
+Zuschauerzeit und zugehörige Belohnungen ausschließlich während des Livestreams erfassen.
+
+Perspektivisch Expeditionen mit zeitabhängigen Belohnungen zwischen den Streams.
+14. Spätere Twitch Extension
+- Interaktives Twitch-Panel
+- Eigene Dino-Sammlung und Ressourcen
+- Teilnahme an Begegnungen über Buttons
+- Manuelle Dino-Auswahl
+- Interaktive Videokomponente
+- Gemeinsame serverseitige Spiellogik für Chat, Viewer und Extension
+15. Aktueller Entwicklungsstand
+Bereits auf Branch v2 vorhanden:
+- Projektstruktur mit Core, Server, Admin und Tests
+- Erste XP-, Heilungs-, Wiederbelebungs- und Skalierungslogik
+- SQLite-Einstellungsspeicherung
+- Erstes WPF-Fluent-Einstellungsfenster
+- 17 erfolgreiche Regeltests
+- Erfolgreiche GitHub Actions für Windows und Linux
+Nächster Schritt: WPF-Administration visuell prüfen und ausbauen, anschließend vollständiges Datenmodell und persistente Spieler- und Dino-Verwaltung implementieren.
+
+Alle genannten Balancing-Werte sind konfigurierbare Ausgangswerte und müssen später anhand automatisierter Simulationen überprüft werden. Die bisherige Streamer.bot-Version bleibt während der Entwicklung als Rückfallebene bestehen.

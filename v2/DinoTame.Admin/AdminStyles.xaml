@@ -1,0 +1,151 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <BooleanToVisibilityConverter x:Key="VisibleWhenTrue"/>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#29243C"/>
+   <Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="BorderBrush" Value="#514962"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="16,10"/>
+   <Setter Property="MinHeight" Value="42"/>
+   <Setter Property="Margin" Value="0,0,10,0"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+       BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.85"/></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.7"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#35EDFF"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="DropdownItem" TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="Background" Value="#1B192C"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBoxItem">
+      <Border Background="{TemplateBinding Background}" Padding="10,7" CornerRadius="4">
+       <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="#164150"/>
+        <Setter Property="Foreground" Value="#35EDFF"/>
+       </Trigger>
+       <Trigger Property="IsHighlighted" Value="True">
+        <Setter Property="Background" Value="#443B60"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="#A19AB6"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="ItemContainerStyle" Value="{StaticResource DropdownItem}"/>
+   <Setter Property="MinHeight" Value="36"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Background" Value="#100E1C"/>
+   <Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="BorderBrush" Value="#514962"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBox">
+      <Grid>
+       <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+               BorderThickness="1" CornerRadius="6">
+        <DockPanel Margin="10,5">
+         <Path DockPanel.Dock="Right" Data="M0,0 L5,5 L10,0" Stroke="{TemplateBinding Foreground}"
+               StrokeThickness="1.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+         <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"
+            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+            ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+            ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+            TextElement.Foreground="{TemplateBinding Foreground}"/>
+        </DockPanel>
+       </Border>
+       <ToggleButton Focusable="False" ClickMode="Press" Style="{x:Null}"
+          HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0" Padding="0"
+          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+        <ToggleButton.Template>
+         <ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate>
+        </ToggleButton.Template>
+       </ToggleButton>
+       <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+              IsOpen="{TemplateBinding IsDropDownOpen}">
+        <Border Background="#1B192C" BorderBrush="#514962" BorderThickness="1" CornerRadius="6" Padding="3"
+                MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+         <ScrollViewer Background="#1B192C" CanContentScroll="True" VerticalScrollBarVisibility="Auto"
+                       HorizontalScrollBarVisibility="Disabled">
+          <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+         </ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#29243C"/></Trigger>
+       <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#35EDFF"/></Trigger>
+       <Trigger Property="IsDropDownOpen" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#35EDFF"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#A19AB6"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="InputBase" TargetType="TextBox">
+   <Setter Property="Background" Value="#100E1C"/>
+   <Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="CaretBrush" Value="#35EDFF"/>
+   <Setter Property="BorderBrush" Value="#514962"/>
+   <Setter Property="Padding" Value="10,7"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="HorizontalContentAlignment" Value="Right"/>
+   <Setter Property="BorderThickness" Value="1"/>
+
+  </Style>
+  <Style TargetType="TextBox" BasedOn="{StaticResource InputBase}">
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding HasError}" Value="True">
+     <Setter Property="BorderBrush" Value="#FF94B8"/>
+     <Setter Property="BorderThickness" Value="2"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style TargetType="TextBlock">
+   <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+   <Setter Property="Background" Value="#1B192C"/>
+   <Setter Property="CornerRadius" Value="12"/>
+   <Setter Property="Padding" Value="20"/>
+   <Setter Property="Margin" Value="0,0,0,14"/>
+  </Style>
+  <DataTemplate x:Key="FieldTemplate">
+   <Grid Margin="0,12,0,0">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="132"/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel Margin="0,0,18,0">
+     <Label Content="{Binding Label}" Target="{Binding ElementName=Input}" Padding="0" FontWeight="SemiBold"/>
+     <TextBlock Text="{Binding Description}" Foreground="#B7B1CC" FontSize="12" Margin="0,4,0,0"/>
+    </StackPanel>
+    <StackPanel Grid.Column="1">
+     <TextBox x:Name="Input" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+      AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding HelpText}"/>
+     <TextBlock Text="{Binding Range}" Foreground="#B7B1CC" FontSize="12" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+    </StackPanel>
+    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Error}" Foreground="#FF94B8" FontSize="12" Margin="0,5,0,0"
+     Visibility="{Binding HasError, Converter={StaticResource VisibleWhenTrue}}" AutomationProperties.LiveSetting="Polite"/>
+   </Grid>
+  </DataTemplate>
+</ResourceDictionary>

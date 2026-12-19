@@ -1,0 +1,26 @@
+<Window x:Class="DinoTame.Admin.CreatePlayerWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DinoTame · Spieler anlegen" Width="490" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+ Background="#100E1C" Foreground="#EDF8FF" FontFamily="Segoe UI" FontSize="14" ResizeMode="NoResize">
+ <StackPanel Margin="24">
+  <TextBlock Text="Spieler anlegen" FontSize="24" FontWeight="SemiBold"/>
+  <TextBlock Margin="0,8,0,12" Foreground="#B7B1CC" Text="Die Twitch-ID ist dauerhaft. Sammlung und Ressourcen starten leer. Die Zuschauerzeit kommt aus Streamer.bot."/>
+  <ItemsControl x:Name="Fields">
+   <ItemsControl.ItemTemplate>
+    <DataTemplate>
+     <StackPanel Margin="0,8">
+      <Label Content="{Binding Label}" Target="{Binding ElementName=Input}" Padding="0,0,0,4"/>
+      <TextBox x:Name="Input" HorizontalContentAlignment="Left" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+      <TextBlock Text="{Binding HelpText}" Foreground="#B7B1CC" FontSize="12" Margin="0,4,0,0"/>
+     </StackPanel>
+    </DataTemplate>
+   </ItemsControl.ItemTemplate>
+  </ItemsControl>
+  <TextBlock x:Name="Status" Foreground="#FF94B8" Margin="0,6" AutomationProperties.LiveSetting="Polite"/>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+   <Button Content="Abbrechen" IsCancel="True"/>
+   <Button x:Name="Submit" Content="Anlegen" Click="Create" IsDefault="True" Background="#35EDFF" Foreground="#100E1C" Margin="0"/>
+  </StackPanel>
+ </StackPanel>
+</Window>

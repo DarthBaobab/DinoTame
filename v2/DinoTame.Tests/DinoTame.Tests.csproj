@@ -1,6 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../DinoTame.Admin/AdminConnection.cs" Link="AdminConnection.cs" />
+    <Compile Include="../DinoTame.Admin/WindowsLoginStore.cs" Link="WindowsLoginStore.cs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="../DinoTame.Server/TwitchLogin.cs" Link="TwitchLogin.cs" />
     <ProjectReference Include="../DinoTame.Core/DinoTame.Core.csproj" />
+    <ProjectReference Include="../DinoTame.Storage/DinoTame.Storage.csproj" />
+    <ProjectReference Include="../DinoTame.Twitch/DinoTame.Twitch.csproj" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Compile Include="../DinoTame.Admin/RulesEditor.cs" Link="RulesEditor.cs" />
+    <Compile Include="../DinoTame.Admin/PlayerEditor.cs" Link="PlayerEditor.cs" />
+    <Compile Include="../DinoTame.Admin/PlayerApiClient.cs" Link="PlayerApiClient.cs" />
+    <Compile Include="../DinoTame.Admin/ChatEditor.cs" Link="ChatEditor.cs" />
+    <Compile Include="../DinoTame.Admin/ChatApiClient.cs" Link="ChatApiClient.cs" />
+    <Compile Include="../DinoTame.Admin/BalanceProfile.cs" Link="BalanceProfile.cs" />
+    <Compile Include="../StreamerBot/ForwardWatchTime.cs" Link="ForwardWatchTime.cs" />
   </ItemGroup>
 </Project>

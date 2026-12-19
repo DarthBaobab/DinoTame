@@ -1,0 +1,63 @@
+<Window x:Class="DinoTame.Admin.SimulationWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DinoTame · Kampfsimulator" Width="1020" Height="810" MinWidth="860" MinHeight="560"
+ Background="#100E1C" Foreground="#EDF8FF" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+ <Window.Resources>
+  <DataTemplate x:Key="Team">
+   <Border Style="{StaticResource Card}">
+    <StackPanel>
+     <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10"/>
+     <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Species}" MinHeight="34" IsTextSearchEnabled="True"/>
+     <UniformGrid Columns="2" Margin="0,10,0,0">
+      <StackPanel Margin="0,0,10,0"><TextBlock Text="Spieler"/><TextBox Text="{Binding Players, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+      <StackPanel><TextBlock Text="Dinos pro Spieler"/><TextBox Text="{Binding Count, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+     </UniformGrid>
+     <UniformGrid Columns="3" Margin="0,10,0,0">
+      <StackPanel Margin="0,0,10,0"><TextBlock Text="Zähmlevel"/><TextBox Text="{Binding Level, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+      <StackPanel Margin="0,0,10,0"><TextBlock Text="Zusatzlevel"/><TextBox Text="{Binding Extra, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+      <StackPanel><TextBlock Text="Leben (%)"/><TextBox Text="{Binding Health, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+     </UniformGrid>
+    </StackPanel>
+   </Border>
+  </DataTemplate>
+ </Window.Resources>
+ <DockPanel Margin="24">
+  <StackPanel DockPanel.Dock="Bottom">
+   <ProgressBar x:Name="Bar" Height="5" Margin="0,10"/>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" x:Name="RunButton" Content="Teams vergleichen" Click="Run"/>
+    <Button DockPanel.Dock="Right" x:Name="StopButton" Content="Abbrechen" IsEnabled="False" Click="Stop"/>
+    <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap"/>
+   </DockPanel>
+  </StackPanel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+   <StackPanel>
+    <TextBlock Text="Bosskampf simulieren" FontSize="26" FontWeight="SemiBold"/>
+    <TextBlock x:Name="Info" Margin="0,6,0,18" TextWrapping="Wrap"/>
+    <StackPanel x:Name="Inputs">
+     <DockPanel Margin="0,0,0,16">
+      <StackPanel DockPanel.Dock="Right" Width="145"><TextBlock Text="Zufallsstartwert"/><TextBox x:Name="Seed" Text="42"/></StackPanel>
+      <StackPanel DockPanel.Dock="Right" Width="165" Margin="14,0"><TextBlock Text="Kämpfe je Team"/><TextBox x:Name="Trials" Text="100"/></StackPanel>
+      <StackPanel>
+       <DockPanel>
+        <CheckBox DockPanel.Dock="Right" Foreground="#EDF8FF" Content="Leicht → schwer" Click="ToggleRanking"
+                  ToolTip="Referenz mit Standardregeln und fünf Spielern. Prozentwerte zeigen die Siege der Spieler für 5, 10 und 15 Dinos."/>
+        <TextBlock Text="Bossgruppe"/>
+       </DockPanel>
+       <ComboBox x:Name="Boss" MinHeight="36" DisplayMemberPath="Label" SelectedValuePath="Name"/>
+      </StackPanel>
+     </DockPanel>
+     <UniformGrid Columns="2">
+      <ContentControl x:Name="LeftTeam" Margin="0,0,7,0" ContentTemplate="{StaticResource Team}"/>
+      <ContentControl x:Name="RightTeam" Margin="7,0,0,0" ContentTemplate="{StaticResource Team}"/>
+     </UniformGrid>
+    </StackPanel>
+    <UniformGrid Columns="2">
+     <TextBlock x:Name="LeftResult" Margin="16,0" FontSize="16" LineHeight="25" TextWrapping="Wrap"/>
+     <TextBlock x:Name="RightResult" Margin="16,0" FontSize="16" LineHeight="25" TextWrapping="Wrap"/>
+    </UniformGrid>
+   </StackPanel>
+  </ScrollViewer>
+ </DockPanel>
+</Window>

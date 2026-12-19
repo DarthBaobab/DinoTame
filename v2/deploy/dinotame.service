@@ -1,0 +1,30 @@
+[Unit]
+Description=DinoTame 2 Server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=dinotame
+Group=dinotame
+WorkingDirectory=/opt/dinotame/current
+ExecStart=/usr/bin/dotnet /opt/dinotame/current/DinoTame.Server.dll
+EnvironmentFile=/etc/dinotame/server.env
+Environment=HOME=/var/lib/dinotame DINOTAME_DATA=/var/lib/dinotame DOTNET_NOLOGO=1
+StateDirectory=dinotame
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

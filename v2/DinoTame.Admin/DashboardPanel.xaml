@@ -1,0 +1,91 @@
+<UserControl x:Class="DinoTame.Admin.DashboardPanel"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Foreground="#EDF8FF" Loaded="Start">
+ <UserControl.Resources>
+  <Style x:Key="Metric" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="28"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Margin" Value="0,2,0,0"/>
+  </Style>
+  <Style x:Key="Section" TargetType="TextBlock">
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="FontSize" Value="12"/>
+   <Setter Property="Foreground" Value="#35EDFF"/>
+  </Style>
+  <DataTemplate x:Key="People">
+   <Border BorderBrush="#37324F" BorderThickness="0,1,0,0" Padding="0,7">
+    <TextBlock Text="{Binding}"/>
+   </Border>
+  </DataTemplate>
+ </UserControl.Resources>
+ <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel>
+   <DockPanel Margin="0,0,0,12">
+    <Button DockPanel.Dock="Right" Content="Aktualisieren" Click="Refresh" Margin="12,0,0,0"/>
+    <StackPanel VerticalAlignment="Center">
+     <TextBlock x:Name="Transport" FontWeight="SemiBold" Text="Server wird abgefragt …"/>
+     <TextBlock x:Name="Stamp" Foreground="#B7B1CC" FontSize="12" Margin="0,4,0,0"/>
+    </StackPanel>
+   </DockPanel>
+   <UniformGrid Columns="4" x:Name="Stats" Margin="0,0,-10,0">
+    <Border Style="{StaticResource Card}" Margin="0,0,10,14"><StackPanel>
+     <TextBlock Text="Spieler" Foreground="#B7B1CC"/>
+     <TextBlock Style="{StaticResource Metric}" Text="{Binding Players, StringFormat=N0, FallbackValue=–}"/>
+    </StackPanel></Border>
+    <Border Style="{StaticResource Card}" Margin="0,0,10,14"><StackPanel>
+     <TextBlock Text="Dinos gesamt" Foreground="#B7B1CC"/>
+     <TextBlock Style="{StaticResource Metric}" Text="{Binding Dinos, StringFormat=N0, FallbackValue=–}"/>
+    </StackPanel></Border>
+    <Border Style="{StaticResource Card}" Margin="0,0,10,14"><StackPanel>
+     <TextBlock Text="Arten im Besitz" Foreground="#B7B1CC"/>
+     <TextBlock Style="{StaticResource Metric}" Text="{Binding Species, StringFormat=N0, FallbackValue=–}"/>
+    </StackPanel></Border>
+    <Border Style="{StaticResource Card}" Margin="0,0,10,14"><StackPanel>
+     <TextBlock Text="Tote Dinos" Foreground="#B7B1CC"/>
+     <TextBlock Style="{StaticResource Metric}" Text="{Binding Dead, StringFormat=N0, FallbackValue=–}" Foreground="#FF94B8"/>
+    </StackPanel></Border>
+   </UniformGrid>
+   <UniformGrid Columns="2">
+    <Border Style="{StaticResource Card}" Margin="0,0,7,14">
+     <StackPanel>
+      <TextBlock Style="{StaticResource Section}" Text="ZÄHMUNG  /  JAGD"/>
+      <TextBlock x:Name="WildTitle" FontSize="21" FontWeight="SemiBold" Margin="0,8,0,4"/>
+      <TextBlock x:Name="WildInfo" Foreground="#B7B1CC"/>
+      <TextBlock x:Name="WildTime" FontSize="18" Foreground="#35EDFF" Margin="0,8"/>
+      <ScrollViewer MaxHeight="144" VerticalScrollBarVisibility="Auto">
+       <ItemsControl x:Name="Hunters" ItemTemplate="{StaticResource People}"/>
+      </ScrollViewer>
+      <StackPanel x:Name="WildSetup">
+       <TextBlock Text="Spezies und Level" Margin="0,10,0,5"/>
+       <DockPanel>
+        <ComboBox DockPanel.Dock="Right" Width="86" x:Name="Level" Margin="8,0,0,0"/>
+        <ComboBox x:Name="Species" SelectionChanged="SpeciesChanged"/>
+       </DockPanel>
+      </StackPanel>
+      <Button x:Name="WildAction" IsEnabled="False" Click="Act" Content="Begegnung starten" Margin="0,14,0,0" Background="#35EDFF" Foreground="#080611"/>
+     </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Card}" Margin="7,0,0,14">
+     <StackPanel>
+      <TextBlock Style="{StaticResource Section}" Text="ARENA  /  BOSSKAMPF" Foreground="#FF94B8"/>
+      <TextBlock x:Name="BattleTitle" FontSize="21" FontWeight="SemiBold" Margin="0,8,0,4"/>
+      <TextBlock x:Name="BattleInfo" Foreground="#B7B1CC"/>
+      <TextBlock x:Name="BattleTime" FontSize="18" Foreground="#FF94B8" Margin="0,8"/>
+      <ScrollViewer MaxHeight="144" VerticalScrollBarVisibility="Auto">
+       <ItemsControl x:Name="Fighters" ItemTemplate="{StaticResource People}"/>
+      </ScrollViewer>
+      <StackPanel x:Name="BattleSetup">
+       <TextBlock Text="PvP oder Boss nach Schwierigkeit" Margin="0,10,0,5"/>
+       <ComboBox x:Name="Group" DisplayMemberPath="Label"/>
+      </StackPanel>
+      <Button x:Name="BattleAction" IsEnabled="False" Click="Act" Content="Anmeldung starten" Margin="0,14,0,0"/>
+     </StackPanel>
+    </Border>
+   </UniformGrid>
+   <TextBlock x:Name="Challenge" Foreground="#FF94B8" Margin="0,0,0,8"/>
+   <TextBlock x:Name="Notice" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+   <TextBlock Text="Es gelten die gespeicherten Regeln. Manuelle Starts benötigen einen laufenden Stream. Die automatischen Timer bleiben aktiv." Foreground="#B7B1CC" Margin="0,8,0,0"/>
+  </StackPanel>
+ </ScrollViewer>
+</UserControl>

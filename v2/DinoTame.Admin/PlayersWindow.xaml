@@ -1,0 +1,173 @@
+<Window x:Class="DinoTame.Admin.PlayersWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DinoTame · Spieler" Width="1180" Height="850" MinWidth="960" MinHeight="620"
+ Background="#100E1C" Foreground="#EDF8FF" FontFamily="Segoe UI" FontSize="14"
+ WindowStartupLocation="CenterOwner" Loaded="LoadPlayers">
+ <Window.Resources>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="Background" Value="#1B192C"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Margin" Value="0,0,0,8"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ListBoxItem">
+      <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+       <ContentPresenter/>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#29243C"/></Trigger>
+    <Trigger Property="IsSelected" Value="True"><Setter Property="BorderBrush" Value="#35EDFF"/><Setter Property="Background" Value="#29243C"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style TargetType="DataGridColumnHeader">
+   <Setter Property="Background" Value="#29243C"/><Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="Padding" Value="8"/><Setter Property="BorderBrush" Value="#514962"/>
+  </Style>
+  <Style TargetType="DataGridCell">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="6"/>
+   <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#353047"/></Trigger></Style.Triggers>
+  </Style>
+  <Style TargetType="DataGridRow">
+   <Setter Property="ToolTip" Value="{Binding Id}"/>
+   <Setter Property="Background" Value="#1B192C"/><Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="MinHeight" Value="32"/>
+  </Style>
+  <DataTemplate x:Key="PlayerField">
+   <StackPanel Margin="0,12,16,0">
+    <Label Content="{Binding Label}" Target="{Binding ElementName=Input}" Padding="0" FontWeight="SemiBold"/>
+    <TextBox x:Name="Input" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" HorizontalContentAlignment="Left" Margin="0,5,0,0"
+     AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding HelpText}"/>
+    <TextBlock Text="{Binding Hint}" FontSize="12" Foreground="#B7B1CC" Margin="0,4,0,0"/>
+    <TextBlock Text="{Binding Error}" FontSize="12" Foreground="#FF94B8" Margin="0,4,0,0"
+     Visibility="{Binding HasError, Converter={StaticResource VisibleWhenTrue}}" AutomationProperties.LiveSetting="Polite"/>
+   </StackPanel>
+  </DataTemplate>
+ </Window.Resources>
+ <DockPanel Margin="28,24">
+  <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="250"/></Grid.ColumnDefinitions>
+   <StackPanel>
+    <TextBlock Text="DINO TAME  /  ADMINISTRATION" Foreground="#35EDFF" FontSize="12" FontWeight="SemiBold"/>
+    <TextBlock Text="Spieler" FontSize="30" FontWeight="SemiBold" Margin="0,5,0,5"/>
+    <TextBlock Text="Spieler suchen, Ressourcen bearbeiten und die Sammlung prüfen." Foreground="#B7B1CC"/>
+   </StackPanel>
+   <Border Grid.Column="1" Background="#1B192C" CornerRadius="8" Padding="12,9" VerticalAlignment="Top" Margin="14,0,0,0">
+    <TextBlock x:Name="Connection" Text="Verbindung wird geprüft …" Foreground="#35EDFF" FontSize="12"/>
+   </Border>
+  </Grid>
+  <Border DockPanel.Dock="Bottom" BorderBrush="#353047" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+   <StackPanel>
+    <Grid>
+     <TextBlock Text="{Binding ChangeSummary}" FontWeight="SemiBold"/>
+     <TextBlock Text="{Binding RevisionText}" HorizontalAlignment="Right" Foreground="#B7B1CC"/>
+    </Grid>
+    <TextBlock x:Name="Status" Foreground="#B7B1CC" Margin="0,5,0,12" AutomationProperties.LiveSetting="Polite"/>
+    <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right">
+     <Button x:Name="ReloadButton" Content="Spieler neu laden" Click="ReloadPlayer" IsEnabled="False"/>
+     <Button x:Name="SaveButton" Content="Änderungen speichern" Click="SavePlayer" Background="#35EDFF" Foreground="#080611" Margin="0" IsEnabled="False"/>
+    </StackPanel>
+   </StackPanel>
+  </Border>
+  <Grid x:Name="Browser" Margin="0,0,0,14">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="310"/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+     <Label Content="Twitch-ID, Login oder Anzeigename" Target="{Binding ElementName=Query}" Padding="0,0,0,6"/>
+     <TextBox x:Name="Query" Style="{StaticResource InputBase}" HorizontalContentAlignment="Left" KeyDown="SearchOnEnter"
+      AutomationProperties.Name="Spielersuche" AutomationProperties.HelpText="Höchstens 128 Zeichen. Enter startet die Suche."/>
+     <StackPanel Orientation="Horizontal" Margin="0,10,0,12">
+      <Button Content="Suchen" Click="SearchPlayers"/>
+      <Button Content="Spieler anlegen" Click="NewPlayer"/>
+     </StackPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+     <TextBlock x:Name="PageInfo" Text="Noch keine Suche" Foreground="#B7B1CC" Margin="0,0,0,8"/>
+     <StackPanel Orientation="Horizontal">
+      <Button x:Name="PreviousButton" Content="Zurück" Click="PreviousPage" IsEnabled="False"/>
+      <Button x:Name="NextButton" Content="Weiter" Click="NextPage" IsEnabled="False"/>
+     </StackPanel>
+    </StackPanel>
+    <ListBox x:Name="PlayerList" Background="Transparent" BorderThickness="0" Foreground="#EDF8FF"
+     SelectionChanged="SelectPlayer" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Spielerliste">
+     <ListBox.ItemTemplate>
+      <DataTemplate>
+       <StackPanel>
+        <TextBlock Text="{Binding Player.DisplayName}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding Player.Login}" Foreground="#B7B1CC" FontSize="12" Margin="0,4,0,0"/>
+        <TextBlock Text="{Binding Player.TwitchUserId, StringFormat='Twitch-ID: {0}'}" Foreground="#B7B1CC" FontSize="12"/>
+        <TextBlock Text="{Binding DinoCount, StringFormat='Dinos: {0}'}" Foreground="#35EDFF" FontSize="12" Margin="0,6,0,0"/>
+       </StackPanel>
+      </DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+   </DockPanel>
+   <Border Grid.Column="2" VerticalAlignment="Top">
+    <Border.Style>
+     <Style TargetType="Border" BasedOn="{StaticResource Card}">
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers><DataTrigger Binding="{Binding HasPlayer}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+     </Style>
+    </Border.Style>
+    <TextBlock Text="Links einen Spieler auswählen. Die Suche findet Twitch-IDs, Logins und Anzeigenamen." Foreground="#B7B1CC"/>
+   </Border>
+   <ScrollViewer Grid.Column="2" Visibility="{Binding HasPlayer, Converter={StaticResource VisibleWhenTrue}}"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+    <StackPanel>
+     <Border Style="{StaticResource Card}">
+      <StackPanel>
+       <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold"/>
+       <TextBlock Text="Twitch-ID" Foreground="#B7B1CC" FontSize="12" Margin="0,10,0,3"/>
+       <TextBox Text="{Binding TwitchUserId, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource InputBase}" HorizontalContentAlignment="Left"
+        AutomationProperties.Name="Twitch-ID" AutomationProperties.HelpText="Stabile Spieler-ID. Nur lesbar."/>
+       <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource PlayerField}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+       </ItemsControl>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource Card}">
+      <StackPanel>
+       <TextBlock Text="Zuschauerzeit · Streamer.bot" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding WatchTime}" Foreground="#35EDFF" FontSize="20" Margin="0,6,0,6"/>
+       <TextBlock Text="Nur lesbar. Quelle: Streamer.bot. Zum Aktualisieren den Spieler neu laden." Foreground="#B7B1CC" FontSize="12"/>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource Card}">
+      <StackPanel>
+       <TextBlock Text="{Binding CollectionSummary}" FontSize="20" FontWeight="SemiBold"/>
+       <TextBlock Text="Die Sammlung wird beim Speichern unverändert übernommen." Foreground="#B7B1CC" FontSize="12" Margin="0,5,0,12"/>
+       <TextBlock Text="Noch keine Dinos in dieser Sammlung." Foreground="#B7B1CC">
+        <TextBlock.Style>
+         <Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
+          <Style.Triggers><DataTrigger Binding="{Binding HasDinos}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+         </Style>
+        </TextBlock.Style>
+       </TextBlock>
+       <DataGrid ItemsSource="{Binding Dinos}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+        HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#353047" BorderThickness="0"
+        Background="#1B192C" Foreground="#EDF8FF" MaxHeight="320" ClipboardCopyMode="IncludeHeader"
+        Visibility="{Binding HasDinos, Converter={StaticResource VisibleWhenTrue}}" AutomationProperties.Name="Dino-Sammlung">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="Spezies" Binding="{Binding Species}" Width="*" MinWidth="100"/>
+         <DataGridTextColumn Header="Name" Binding="{Binding Nickname}" Width="110"/>
+         <DataGridCheckBoxColumn Header="Favorit" Binding="{Binding Favorite, Mode=OneWay}" Width="65"/>
+         <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="60"/>
+         <DataGridTextColumn Header="Zähmlevel" Binding="{Binding TameLevel}" Width="80"/>
+         <DataGridTextColumn Header="Zusatzlevel" Binding="{Binding EarnedLevels}" Width="90"/>
+         <DataGridTextColumn Header="Leben (%)" Binding="{Binding HpPercent, StringFormat={}{0:0.##}}" Width="85"/>
+         <DataGridTextColumn Header="XP" Binding="{Binding Xp}" Width="65"/>
+         <DataGridTextColumn Header="Tot (Min.)" Binding="{Binding DeadMinutes}" Width="90"/>
+        </DataGrid.Columns>
+       </DataGrid>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+   </ScrollViewer>
+  </Grid>
+ </DockPanel>
+</Window>

@@ -1,0 +1,95 @@
+<Window x:Class="DinoTame.Admin.OperationsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DinoTame · Protokoll und Backups" Width="1140" Height="750" MinWidth="940" MinHeight="560"
+ Background="#100E1C" Foreground="#EDF8FF" FontFamily="Segoe UI" FontSize="14"
+ WindowStartupLocation="CenterOwner" Loaded="LoadLog">
+ <Window.Resources>
+  <Style TargetType="DataGrid">
+   <Setter Property="IsReadOnly" Value="True"/>
+   <Setter Property="CanUserAddRows" Value="False"/>
+   <Setter Property="CanUserSortColumns" Value="False"/>
+   <Setter Property="AutoGenerateColumns" Value="False"/>
+   <Setter Property="HeadersVisibility" Value="Column"/>
+   <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+   <Setter Property="HorizontalGridLinesBrush" Value="#353047"/>
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Background" Value="#100E1C"/>
+   <Setter Property="RowBackground" Value="#1B192C"/>
+   <Setter Property="AlternatingRowBackground" Value="#221E35"/>
+   <Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="MinRowHeight" Value="42"/>
+   <Setter Property="ClipboardCopyMode" Value="IncludeHeader"/>
+  </Style>
+  <Style TargetType="DataGridColumnHeader">
+   <Setter Property="Background" Value="#342F4A"/>
+   <Setter Property="Foreground" Value="#EDF8FF"/>
+   <Setter Property="Padding" Value="10,9"/>
+  </Style>
+  <Style TargetType="DataGridCell">
+   <Setter Property="Padding" Value="8,6"/>
+   <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+  <Style x:Key="Cell" TargetType="TextBlock">
+   <Setter Property="TextWrapping" Value="Wrap"/>
+   <Setter Property="Margin" Value="8,6"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+ </Window.Resources>
+ <DockPanel Margin="24" x:Name="ContentArea">
+  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <Button Content="Spielereignisse" Click="LoadLog"/>
+    <Button Content="Backups" Click="LoadBackups" Margin="0"/>
+   </StackPanel>
+   <StackPanel>
+    <TextBlock Text="DINO TAME  /  BETRIEB" Foreground="#35EDFF" FontWeight="SemiBold" FontSize="12"/>
+    <TextBlock x:Name="Heading" Text="Spielereignisse" FontWeight="SemiBold" FontSize="26"/>
+   </StackPanel>
+  </DockPanel>
+  <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,14,0,0" Foreground="#B7B1CC" AutomationProperties.LiveSetting="Polite"/>
+  <Grid>
+   <DockPanel x:Name="LogPanel">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+     <Button DockPanel.Dock="Right" Content="Suchen" Click="LoadLog" IsDefault="True" Margin="10,0,0,0" Background="#35EDFF" Foreground="#080611"/>
+     <ComboBox x:Name="Category" DockPanel.Dock="Right" Width="205" VerticalContentAlignment="Center" AutomationProperties.Name="Ereignisart"/>
+     <TextBox x:Name="Query" MaxLength="128" HorizontalContentAlignment="Left" Margin="0,0,10,0" AutomationProperties.Name="Spieler, ID oder Text" ToolTip="Spieler, Twitch-ID, Dino-ID oder Text"/>
+    </DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+     <Button x:Name="Older" DockPanel.Dock="Right" Content="Ältere →" Click="NextPage" Margin="0"/>
+     <Button x:Name="Newer" DockPanel.Dock="Right" Content="← Neuere" Click="PriorPage"/>
+     <TextBlock Text="Suche nach Spieler, Twitch-ID, Dino-ID oder Text · Ortszeit" VerticalAlignment="Center" Foreground="#B7B1CC"/>
+    </DockPanel>
+    <DataGrid x:Name="LogTable">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="Zeit" Width="155" Binding="{Binding Time}" ElementStyle="{StaticResource Cell}"/>
+      <DataGridTextColumn Header="Art" Width="145" Binding="{Binding Category}" ElementStyle="{StaticResource Cell}"/>
+      <DataGridTextColumn Header="Spieler" Width="155" Binding="{Binding Player}" ElementStyle="{StaticResource Cell}"/>
+      <DataGridTextColumn Header="Ereignis" Width="*" Binding="{Binding Details}" ElementStyle="{StaticResource Cell}"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </DockPanel>
+   <DockPanel x:Name="BackupPanel" Visibility="Collapsed">
+    <Border DockPanel.Dock="Top" Style="{StaticResource Card}">
+     <StackPanel>
+      <TextBlock x:Name="Schedule" Foreground="#35EDFF" FontWeight="SemiBold" FontSize="16"/>
+      <TextBlock x:Name="Folder" Margin="0,6,0,8"/>
+      <TextBlock Text="Manuelle Sicherungen und Kopien vor einem Upgrade bleiben erhalten. Die Dateien enthalten Spielerdaten. Bewahre zusätzliche Kopien außerhalb des Servers auf." Foreground="#B7B1CC"/>
+     </StackPanel>
+    </Border>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Bottom" Margin="0,12,0,0">
+     <Button Content="Aktualisieren" Click="LoadBackups"/>
+     <Button Content="Jetzt sichern" Click="CreateBackup" Margin="0" Background="#35EDFF" Foreground="#080611"/>
+    </StackPanel>
+    <DataGrid x:Name="BackupTable">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="Erstellt (Ortszeit)" Width="160" Binding="{Binding Time}" ElementStyle="{StaticResource Cell}"/>
+      <DataGridTextColumn Header="Typ" Width="130" Binding="{Binding Kind}" ElementStyle="{StaticResource Cell}"/>
+      <DataGridTextColumn Header="Größe" Width="110" Binding="{Binding Size}" ElementStyle="{StaticResource Cell}"/>
+      <DataGridTextColumn Header="Datei auf dem Server" Width="*" Binding="{Binding Name}" ElementStyle="{StaticResource Cell}"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </DockPanel>
+  </Grid>
+ </DockPanel>
+</Window>

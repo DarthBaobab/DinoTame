@@ -1,0 +1,32 @@
+<Window x:Class="DinoTame.Admin.ConnectionWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DinoTame · Serververbindung" Width="570" SizeToContent="Height" MaxHeight="720"
+ WindowStartupLocation="CenterScreen" Background="#100E1C" Foreground="#EDF8FF" FontSize="14">
+ <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <StackPanel Margin="26">
+   <TextBlock Text="DINO TAME  /  EINSTELLUNGEN" Foreground="#35EDFF" FontSize="12" FontWeight="SemiBold"/>
+   <TextBlock Text="Serververbindung" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,16"/>
+   <StackPanel x:Name="Fields">
+    <TextBlock Text="Server-IP · HTTPS auf Port 5443"/>
+    <TextBox x:Name="Server" HorizontalContentAlignment="Left" Margin="0,5,0,12"/>
+    <TextBlock Text="SHA-256-Fingerabdruck des Serverzertifikats"/>
+    <TextBox x:Name="Pin" TextWrapping="Wrap" FontFamily="Consolas" HorizontalContentAlignment="Left" Margin="0,5,0,4"/>
+    <TextBlock Text="Den Wert aus der VM-Konsole übernehmen. Doppelpunkte sind erlaubt." Foreground="#B7B1CC" TextWrapping="Wrap" FontSize="12"/>
+    <TextBlock x:Name="KeyLabel" Text="Admin-Schlüssel" Margin="0,14,0,5"/>
+    <PasswordBox x:Name="Secret" Padding="9" FontSize="15"/>
+    <CheckBox x:Name="Remember" Content="Anmeldedaten für dieses Windows-Konto speichern" Margin="0,16,0,8"/>
+    <WrapPanel>
+     <Button Content="Verbindung testen" Click="Test"/>
+     <Button x:Name="Forget" Content="Gespeicherte Daten löschen" Click="Remove"/>
+    </WrapPanel>
+   </StackPanel>
+   <TextBlock x:Name="Info" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Foreground="#35EDFF" Margin="0,16" MinHeight="38"/>
+   <WrapPanel HorizontalAlignment="Right">
+    <Button x:Name="Preview" Content="Lokale Vorschau" Click="OpenPreview"/>
+    <Button Content="Abbrechen" IsCancel="True"/>
+    <Button x:Name="Connect" Content="Verbinden" Click="Apply" IsDefault="True" Background="#35EDFF" Foreground="#080611" Margin="0"/>
+   </WrapPanel>
+  </StackPanel>
+ </ScrollViewer>
+</Window>

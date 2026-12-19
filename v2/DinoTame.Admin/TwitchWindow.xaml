@@ -1,0 +1,19 @@
+<Window x:Class="DinoTame.Admin.TwitchWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Twitch-Konto" Width="540" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+ ResizeMode="NoResize" Background="#100E1C" Foreground="#EDF8FF" FontSize="14">
+ <StackPanel Margin="26">
+  <TextBlock Text="Twitch-Konto" FontSize="24" FontWeight="SemiBold"/>
+  <TextBlock x:Name="Info" TextWrapping="Wrap" Foreground="#35EDFF" Margin="0,10,0,20" Text="Konto wird geprüft …"/>
+  <TextBlock Text="Client-ID der öffentlichen Twitch-App"/>
+  <TextBox x:Name="Client" HorizontalContentAlignment="Left" MaxLength="256" Margin="0,6,0,12"/>
+  <TextBlock TextWrapping="Wrap" Text="Bestätige im Browser mit dem gewünschten Bot-Konto den Zugriff zum Lesen und Senden von Chatnachrichten. Eine erfolgreiche Anmeldung ersetzt das bisherige Konto."/>
+  <TextBlock x:Name="Code" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12"/>
+  <WrapPanel>
+   <Button x:Name="Start" Content="Bei Twitch anmelden" Click="SignIn" IsEnabled="False"/>
+   <Button x:Name="Forget" Content="Lokal abmelden" Click="SignOut" IsEnabled="False"/>
+   <Button Content="Schließen" IsCancel="True"/>
+  </WrapPanel>
+ </StackPanel>
+</Window>
