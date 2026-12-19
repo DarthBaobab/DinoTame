@@ -1,0 +1,6 @@
+<Project>
+  <!-- Keep the original SDK project's recursive source glob out of the v2 solution. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DinoTame'">
+    <DefaultItemExcludes>$(DefaultItemExcludes);v2/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>
