@@ -1,0 +1,37 @@
+name: DinoTame v2
+on:
+  push:
+    branches: [v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project DinoTame.Tests -c Release
+      - run: dotnet publish DinoTame.Server -c Release -o publish
+      - run: python3 verify_server.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dinotame-server-linux
+          path: v2/publish/
+  admin:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet publish v2/DinoTame.Admin -c Release -o output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dinotame-admin-windows
+          path: output/

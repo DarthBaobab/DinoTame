@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="DinoTame.Core/DinoTame.Core.csproj" />
+  <Project Path="DinoTame.Server/DinoTame.Server.csproj" />
+  <Project Path="DinoTame.Admin/DinoTame.Admin.csproj" />
+  <Project Path="DinoTame.Tests/DinoTame.Tests.csproj" />
+</Solution>

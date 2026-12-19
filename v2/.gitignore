@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.db*
+*.sqlite*
+data/
+.env*
+appsettings.*.json
+secrets.json
+publish/

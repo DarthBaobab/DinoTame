@@ -1,0 +1,89 @@
+namespace DinoTame.Core;
+
+public sealed record Rules(
+    int ReferencePlayers = 5, int DinosPerPlayer = 3, int ExtraHpPercent = 60,
+    int HourlyHealing = 5, int MeatHealing = 5, int ReviveHours = 24,
+    int FirstLevelXp = 100, int GrowthPercent = 4, int LevelLimit = 88)
+{
+    public void Validate()
+    {
+        if (ReferencePlayers is < 1 or > 1000 || DinosPerPlayer is < 1 or > 50 ||
+            ExtraHpPercent is < 0 or > 100 || HourlyHealing is < 0 or > 100 ||
+            MeatHealing is < 1 or > 100 || ReviveHours is < 1 or > 720 ||
+            FirstLevelXp is < 1 or > 10000 || GrowthPercent is < 0 or > 10 ||
+            LevelLimit is < 1 or > 100)
+            throw new ArgumentOutOfRangeException(nameof(Rules), "Einstellung außerhalb des erlaubten Bereichs.");
+    }
+
+    public int RequiredXp(int earnedLevels)
+    {
+        Validate();
+        if (earnedLevels < 0 || earnedLevels >= LevelLimit)
+            throw new ArgumentOutOfRangeException(nameof(earnedLevels));
+        return checked((int)Math.Round(FirstLevelXp * Math.Pow(1 + GrowthPercent / 100d, earnedLevels)));
+    }
+
+    public decimal BossMultiplier(int players)
+    {
+        Validate();
+        if (players <= 0) throw new ArgumentOutOfRangeException(nameof(players));
+        return 1m + Math.Max(0, players - ReferencePlayers) * (decimal)ExtraHpPercent / (100m * ReferencePlayers);
+    }
+
+    public int BossHealth(int baseHp, IEnumerable<Entry> team)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(baseHp);
+        var entries = team.ToArray();
+        if (entries.Any(x => string.IsNullOrWhiteSpace(x.Owner) || x.DinoId == Guid.Empty)
+            || entries.Select(x => x.DinoId).Distinct().Count() != entries.Length)
+            throw new ArgumentException("Ungültige oder doppelte Anmeldung.");
+        var owners = entries.GroupBy(x => x.Owner).ToArray();
+        if (owners.Any(g => g.Count() > DinosPerPlayer))
+            throw new ArgumentException("Zu viele Dinos pro Spieler.");
+        return checked((int)Math.Ceiling(baseHp * BossMultiplier(owners.Length)));
+    }
+}
+
+public sealed record Entry(string Owner, Guid DinoId);
+public sealed record SettingsSnapshot(long Revision, Rules Rules);
+
+public sealed record Dino(Guid Id, string Species, int TameLevel, decimal HpPercent = 100,
+    int DeadMinutes = 0, int EarnedLevels = 0, int Xp = 0)
+{
+    public int Level => TameLevel + EarnedLevels;
+
+    public Dino GainXp(int delta, Rules rules)
+    {
+        rules.Validate();
+        if (EarnedLevels >= rules.LevelLimit) return this;
+        long remaining = Math.Max(0L, (long)Xp + delta);
+        int level = EarnedLevels;
+        while (level < rules.LevelLimit && remaining >= rules.RequiredXp(level))
+        {
+            remaining -= rules.RequiredXp(level);
+            level++;
+        }
+        return this with { EarnedLevels = level, Xp = level == rules.LevelLimit ? 0 : (int)remaining };
+    }
+
+    // Only the attendance service may supply credited live minutes.
+    public Dino Watch(int minutes, Rules rules)
+    {
+        rules.Validate();
+        ArgumentOutOfRangeException.ThrowIfNegative(minutes);
+        if (HpPercent > 0)
+            return this with { HpPercent = Math.Min(100m, HpPercent + minutes * (decimal)rules.HourlyHealing / 60) };
+        if ((long)DeadMinutes + minutes >= rules.ReviveHours * 60)
+            return this with { HpPercent = 100, DeadMinutes = 0 };
+        return this with { DeadMinutes = DeadMinutes + minutes };
+    }
+
+    public (Dino Healed, int Spent) Feed(int requested, int available, Rules rules)
+    {
+        rules.Validate();
+        if (requested < 1 || requested > available || HpPercent <= 0 || HpPercent >= 100)
+            throw new InvalidOperationException("Fütterung nicht möglich.");
+        int spent = Math.Min(requested, (int)Math.Ceiling((100 - HpPercent) / rules.MeatHealing));
+        return (this with { HpPercent = Math.Min(100, HpPercent + spent * rules.MeatHealing) }, spent);
+    }
+}
