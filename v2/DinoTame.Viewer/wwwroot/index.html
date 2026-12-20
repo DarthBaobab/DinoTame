@@ -1,0 +1,14 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DinoTame v2 · Sammlung</title><link rel="stylesheet" href="style.css">
+<main><header><img src="design/Krallen_128.png" alt="">DINOTAME <span id="owner">Sammlung v2</span>
+<button id="refresh" hidden>Aktualisieren</button><button id="logout" hidden>Abmelden</button></header>
+<p id="sync" role="status">Verbindung wird hergestellt …</p>
+<div id="login" hidden><h1>Deine Sammlung</h1><p>Sieh nach deinen Dinos und kopiere Befehle für den Twitch-Chat.</p><a href="/auth/twitch">Mit Twitch anmelden</a></div>
+<div id="collection" hidden>
+<section><h1>Deine Dinos</h1><input type="search" id="query" placeholder="Name, Art oder ID" aria-label="Suche">
+<select id="health" aria-label="Zustand"><option>Alle Zustände</option><option>Gesund</option><option>Verletzt</option><option>Tot</option></select><label><input id="fav" type="checkbox"> Favoriten</label></section>
+<p id="status" role="status"></p>
+<div class="scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+<section id="tools"><select id="action" aria-label="Chatbefehl"></select>
+<input id="cmd" readonly aria-label="Befehl"><button id="copy" disabled>Kopieren</button><button id="clear">Auswahl leeren</button></section>
+<p id="note" role="status"></p></div></main><script src="icons.js"></script><script src="v2.js"></script></html>

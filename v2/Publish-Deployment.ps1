@@ -17,5 +17,14 @@ try {
     if ($LASTEXITCODE) { throw 'Admin-Publish fehlgeschlagen' }
     Copy-Item deploy/Start-Admin.ps1 "$out/admin/"
     Copy-Item deploy/README.md "$out/"
+    dotnet publish DinoTame.Viewer -c Release -r linux-x64 --self-contained false -p:UseAppHost=false -o "$package/viewer"
+    if ($LASTEXITCODE) { throw 'Viewer-Publish fehlgeschlagen' }
+    foreach ($name in 'dinotame-viewer.service','viewer.env.example','Viewer.md') {
+        $content = [IO.File]::ReadAllText("$PSScriptRoot/deploy/$name").Replace("`r`n", "`n")
+        [IO.File]::WriteAllText("$package/$name", $content)
+    }
+    Copy-Item deploy/Viewer.md "$out/"
+    tar.exe -czf "$out/dinotame-viewer-linux-x64.tar.gz" -C $package.FullName viewer dinotame-viewer.service viewer.env.example Viewer.md
+    if ($LASTEXITCODE) { throw 'Viewer-Archivierung fehlgeschlagen' }
     Write-Host "Paket und Windows-Administration unter $out"
 } finally { Pop-Location }

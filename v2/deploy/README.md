@@ -54,3 +54,5 @@ Der lokale HTTPS-Test benötigt freie Ports 5178 und 5443. Aus `v2` nach dem Rel
 ```powershell
 dotnet run -c Release --no-build --project DinoTame.Tests -- --https DinoTame.Server/bin/Release/net10.0/DinoTame.Server.dll
 ```
+
+Für den optionalen separaten Zuschauer-Dienst siehe [Viewer.md](Viewer.md).

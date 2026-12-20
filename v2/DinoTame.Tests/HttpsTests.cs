@@ -76,6 +76,7 @@ internal static class HttpsTests
                         await Expect("boss/status", viewer, HttpStatusCode.Unauthorized);
                         await Expect("settings", "wrong", HttpStatusCode.Unauthorized);
                         await Expect("integrations/streamerbot", secret, HttpStatusCode.Forbidden);
+                        await Expect("internal/viewer/players/111", secret, HttpStatusCode.Forbidden);
                         using var wrong = AdminConnection.Create("127.0.0.1", new string('0', 64), 3);
                         try { using var bad = await wrong.GetAsync("settings"); throw new Exception("Falscher Pin akzeptiert"); }
                         catch (HttpRequestException e) when (e.HttpRequestError == HttpRequestError.SecureConnectionError) { }

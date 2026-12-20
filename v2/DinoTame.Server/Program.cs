@@ -21,6 +21,11 @@ if (!string.IsNullOrEmpty(statusKey) && (string.IsNullOrWhiteSpace(statusKey) ||
     statusKey == key || statusKey == importKey))
     throw new InvalidOperationException("DINOTAME_BOSS_STATUS_KEY muss mindestens 32 Zeichen haben und eigenständig sein.");
 var statusExpected = string.IsNullOrEmpty(statusKey) ? null : Encoding.UTF8.GetBytes("Bearer " + statusKey);
+var viewerKey = Environment.GetEnvironmentVariable("DINOTAME_VIEWER_KEY");
+if (!string.IsNullOrEmpty(viewerKey) && (viewerKey.Trim().Length < 32 ||
+    viewerKey == key || viewerKey == importKey || viewerKey == statusKey))
+    throw new InvalidOperationException("DINOTAME_VIEWER_KEY muss eigenständig und mindestens 32 Zeichen lang sein.");
+var viewerExpected = string.IsNullOrEmpty(viewerKey) ? null : Encoding.UTF8.GetBytes("Bearer " + viewerKey);
 var bind = Environment.GetEnvironmentVariable("DINOTAME_ADMIN_BIND");
 var allowed = Environment.GetEnvironmentVariable("DINOTAME_ADMIN_PC");
 var tls = Environment.GetEnvironmentVariable("DINOTAME_TLS_DIR");
@@ -73,6 +78,14 @@ app.UseRouting();
 app.Use(async (context, next) =>
 {
     var supplied = Encoding.UTF8.GetBytes(context.Request.Headers.Authorization.ToString());
+    if (context.GetEndpoint()?.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName == "Viewer")
+    {
+        if (context.Connection.LocalPort != 5178) context.Response.StatusCode = 403;
+        else if (viewerExpected == null) context.Response.StatusCode = 503;
+        else if (!CryptographicOperations.FixedTimeEquals(viewerExpected, supplied)) context.Response.StatusCode = 401;
+        else await next();
+        return;
+    }
     if (context.Connection.LocalPort != 5178)
     {
         if (!context.Request.IsHttps || adminPc == null || !adminPc.Equals(context.Connection.RemoteIpAddress)
@@ -161,6 +174,7 @@ app.MapPut("/settings", (SettingsSnapshot input) =>
     if (!store.Update(input)) return Results.Conflict();
     return Results.Ok(input with { Revision = input.Revision + 1 });
 });
+app.MapGet("/internal/viewer/players/{id}", ViewerEndpoint.Read).WithName("Viewer");
 app.MapPlayerEndpoints();
 app.MapWatchTimeEndpoints();
 app.MapChatEndpoints();

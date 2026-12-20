@@ -1,0 +1,26 @@
+[Unit]
+Description=DinoTame Viewer
+After=network.target dinotame.service
+
+[Service]
+User=dinotame-viewer
+Group=dinotame-viewer
+WorkingDirectory=/opt/dinotame-viewer/current
+EnvironmentFile=/etc/dinotame/viewer.env
+Environment=VIEWER_KEYS=/var/lib/dinotame-viewer/keys
+StateDirectory=dinotame-viewer
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/dotnet DinoTame.Viewer.dll
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+InaccessiblePaths=/var/lib/dinotame /etc/dinotame
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

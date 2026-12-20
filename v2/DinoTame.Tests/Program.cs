@@ -6,6 +6,8 @@ if (args is ["--https", var serverPath])
     return;
 }
 
+if (args is ["--viewer"]) { ViewerTests.Run().GetAwaiter().GetResult(); return; }
+
 if (args is ["--hunt"])
 {
     BalanceReport.Hunt();

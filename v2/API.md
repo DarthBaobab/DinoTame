@@ -229,3 +229,11 @@ Explizite Fehler der Spieler-Endpunkte verwenden Problem-JSON mit `status`, `tit
 ## Tests
 
 `dotnet run --project v2/DinoTame.Tests` prüft Regeln, Administration, SQLite, das Streamer.bot-Skript mit nachgebildeter CPH-Schnittstelle sowie den Twitch-Adapter mit simulierten API-/WebSocket-Verbindungen. Für HTTP-Tests im Ordner `v2` den Server mit `dotnet publish DinoTame.Server -c Release -o publish` bauen und `python verify_server.py` ausführen. Dafür muss Port 5178 frei sein. Die Tests starten eigene Server mit temporären Datenbanken, prüfen Spieler-API, Watchtime-Import, Chat-Vorschau, Verbindungsstatus und Neustarts und stoppen ihre Prozesse anschließend. Twitch-Zugangsdaten aus der Umgebung werden im HTTP-Test ausdrücklich entfernt; es wird keine echte Twitch-Verbindung hergestellt.
+
+## Optionaler Viewer
+
+GET /internal/viewer/players/{id} auf Loopback 5178 erfordert ausschließlich Bearer DINOTAME_VIEWER_KEY. Ohne Konfiguration folgt 503. Der Adminport antwortet mit 403. Bei unbekannter ID enthält die Antwort nur commands. Sonst kommen player (displayName, eggPaste, meat) und dinos hinzu. Die erlaubten Befehlsnamen stammen aus der Viewer-Rolle. Live-Phase, Pausen und tatsächliche Ausführbarkeit prüft weiterhin der Chat.
+
+Der separate Dienst auf 127.0.0.1:5180 akzeptiert nur den konfigurierten öffentlichen Host. GET /api/me verwendet die Sitzung, weist Query-Parameter ab und liefert 401 ohne Sitzung bzw. 503 bei Spielserverausfall. POST /auth/logout benötigt den eigenen Origin und X-Logout mit Wert 1. Siehe [Betrieb](deploy/Viewer.md).
+
+Nach dotnet build DinoTame.slnx -c Release mit freien Ports 5178 und 5180 den Integrationstest mit dotnet run --no-build -c Release --project DinoTame.Tests -- --viewer starten. Er erzeugt ausschließlich temporäre Testschlüssel und synthetische Sitzungen. Für die Browserprüfung node verify_viewer.cjs mit installiertem Playwright und Edge ausführen. Optional den lokalen Pfad zur v2.html als Argument für die Vorschau übergeben.
